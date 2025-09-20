@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet" />
+  <title>Get Started</title>
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+      background: url('pexels-karolina-grabowska-5717755.jpg') no-repeat center center/cover;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.9);
+      padding: 40px 30px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #3498db;
+    }
+
+    p {
+      margin-bottom: 30px;
+      font-size: 1.1rem;
+      color: #555;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="password"],
+    input[type="tel"],
+    input[type="date"] {
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    input[type="submit"] {
+      padding: 14px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    input[type="submit"]:hover {
+      background-color: #2980b9;
+    }
+
+    /* New login prompt styling */
+    .login-prompt {
+      margin-top: 25px;
+      font-size: 0.95rem;
+      color: #555;
+    }
+
+    .login-prompt a {
+      color: #3498db;
+      text-decoration: none;
+      font-weight: 600;
+      margin-left: 5px;
+      cursor: pointer;
+      transition: color 0.3s ease;
+    }
+
+    .login-prompt a:hover {
+      color: #2980b9;
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Get Started with Money Solutions</h1>
+    <p>Create your account quickly and securely to begin your financial journey.</p>
+
+    <form id="signup-form">
+      <input type="text" id="fullname" name="fullname" placeholder="Full Name" required />
+      <input type="email" id="email" name="email" placeholder="Email Address" required />
+      <input type="password" id="password" name="password" placeholder="Create Password" required />
+      <input type="submit" value="Create Account" />
+    </form>
+
+    <div class="login-prompt">
+      Have an account? <a href="login.html">Log in</a>
+    </div>
+  </div>
+
+<script type="module">
+   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+  import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+   const firebaseConfig = {
+    apiKey: "AIzaSyDErXp4BeOsmFbPHXMVAapZ0-Q1KdHKuow",
+    authDomain: "bankapplication-ed90f.firebaseapp.com",
+    databaseURL: "https://bankapplication-ed90f-default-rtdb.firebaseio.com",
+    projectId: "bankapplication-ed90f",
+    storageBucket: "bankapplication-ed90f.firebasestorage.app",
+    messagingSenderId: "508383271489",
+    appId: "1:508383271489:web:256e6822463dbc5f3d84c0",
+    measurementId: "G-004JDHV6HF"
+  };
+
+   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+   document.getElementById('signup-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+     const fullname = document.getElementById('fullname').value;
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    try {
+       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+      const user = userCredential.user;
+
+       await set(ref(db, 'users/' + user.uid), {
+        fullname,
+        email,
+        createdAt: new Date().toISOString()
+      });
+
+       alert("Account created successfully!");
+      window.location.href = "login.html";
+
+    } catch (error) {
+      if (error.code === 'auth/email-already-in-use') {
+        alert("This email is already registered. Try logging in.");
+      } else {
+        alert("Error: " + error.message);
+      }
+      console.error("Signup error:", error);
+    }
+  });
+</script>
+
+</body>
+</html>

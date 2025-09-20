@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet" />
+  <title>Login</title>
+  <style>
+    body {
+      font-family:'Montserrat', sans-serif;
+      height: 100vh;
+      margin: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: #333;
+      background: url('pexels-karolina-grabowska-5717755.jpg') no-repeat center center/cover;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 40px 30px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+
+    h1 {
+      margin-bottom: 20px;
+      color: #3498db;
+    }
+
+    p {
+      margin-bottom: 25px;
+      font-size: 1rem;
+      color: #555;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    input[type="email"],
+    input[type="password"] {
+      padding: 12px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-family: 'Montserrat', sans-serif;;
+    }
+
+    input[type="submit"] {
+      padding: 14px;
+      background-color: #3498db;
+      color: white;
+      border: none;
+      font-size: 1.1rem;
+      font-weight: 600;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+
+    input[type="submit"]:hover {
+      background-color: #2980b9;
+    }
+
+    .extra-links {
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+
+    .extra-links a {
+      color: #3498db;
+      text-decoration: none;
+      margin: 0 5px;
+    }
+
+    .extra-links a:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 480px) {
+      .container {
+        padding: 30px 20px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <h1>Welcome Back</h1>
+    <p>Log in to access your account</p>
+
+   <form id="login-form" method="POST">
+  <input type="email" id="email" name="email" placeholder="Email Address" required />
+  <input type="password" id="password" name="password" placeholder="Password" required />
+  <input type="submit" value="Login" />
+</form>
+
+
+    <div class="extra-links">
+      <p>
+        Don't have an account?
+        <a href="getstarted.html">Get Started</a> 
+      </p>
+    </div>
+  </div>
+
+  <script type="module">
+   import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+  import { getAuth, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+
+   const firebaseConfig = {
+    apiKey: "AIzaSyDErXp4BeOsmFbPHXMVAapZ0-Q1KdHKuow",
+    authDomain: "bankapplication-ed90f.firebaseapp.com",
+    databaseURL: "https://bankapplication-ed90f-default-rtdb.firebaseio.com",
+    projectId: "bankapplication-ed90f",
+    storageBucket: "bankapplication-ed90f.firebasestorage.app",
+    messagingSenderId: "508383271489",
+    appId: "1:508383271489:web:256e6822463dbc5f3d84c0",
+    measurementId: "G-004JDHV6HF"
+  };
+
+   const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+   document.getElementById('login-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    const email = document.getElementById('email').value;
+    const password = document.getElementById('password').value;
+
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      alert("Login successful!");
+      window.location.href = "main.html"; 
+    } catch (error) {
+      alert("Login failed: " + error.message);
+      console.error("Login error:", error);
+    }
+  });
+</script>
+
+</body>
+</html>

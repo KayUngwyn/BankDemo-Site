@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Profile - Money Solutions</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Montserrat', sans-serif;
+      margin: 0;
+      background: #f0f4f8;
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      min-height: 100vh;
+    }
+    header {
+      background-color: #3498db;
+      color: white;
+      padding: 20px 40px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    header img.logo {
+      height: 48px;
+      width: auto;
+      border-radius: 6px;
+      box-shadow: 0 0 8px rgba(255 255 255 / 0.6);
+    }
+    header h1 {
+      margin: 0;
+      font-weight: 700;
+      font-size: 1.8rem;
+      user-select: none;
+    }
+    main {
+      flex-grow: 1;
+      max-width: 600px;
+      margin: 40px auto;
+      background: white;
+      padding: 40px 50px;
+      border-radius: 16px;
+      box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+      transition: box-shadow 0.3s ease;
+    }
+    main:hover {
+      box-shadow: 0 8px 35px rgba(0,0,0,0.15);
+    }
+    h2 {
+      margin-top: 0;
+      color: #3498db;
+      font-size: 2rem;
+      margin-bottom: 30px;
+      text-align: center;
+    }
+    .profile-info p {
+      font-size: 1.2rem;
+      margin: 15px 0;
+      display: flex;
+      justify-content: space-between;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+      border-bottom: 1px solid #ddd;
+      padding-bottom: 8px;
+    }
+    .profile-info strong {
+      color: #2980b9;
+      font-weight: 700;
+    }
+    button#logout-btn {
+      display: block;
+      background-color: #e74c3c;
+      color: white;
+      border: none;
+      padding: 16px 30px;
+      font-size: 1.2rem;
+      font-weight: 700;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+      margin: 40px auto 0;
+      width: max-content;
+      box-shadow: 0 4px 12px rgba(231,76,60,0.5);
+      user-select: none;
+    }
+    button#logout-btn:hover {
+      background-color: #c0392b;
+      box-shadow: 0 6px 18px rgba(192,57,43,0.6);
+    }
+    footer {
+      text-align: center;
+      padding: 20px;
+      background: #eee;
+      font-size: 0.9rem;
+      color: #777;
+      margin-top: auto;
+      user-select: none;
+    }
+    @media (max-width: 640px) {
+      main {
+        margin: 20px 15px;
+        padding: 30px 20px;
+      }
+      header {
+        padding: 15px 20px;
+      }
+      .profile-info p {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 6px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+<img src="Money_Logo_Design_Inspiration_Vector_Stock_Vector_-_Illustration_of_hand__isolated__183466785-removebg-preview.png" alt="Money Solutions Logo" style="width: 100px; height: auto;" />
+</header>
+
+
+<main>
+  <h2>Your Profile</h2>
+  <div class="profile-info">
+    <p><strong>Full Name:</strong> <span id="fullname">Loading...</span></p>
+    <p><strong>Email:</strong> <span id="email">Loading...</span></p>
+    <p><strong>Member Since:</strong> <span id="createdAt">Loading...</span></p>
+  </div>
+  <button id="logout-btn">Logout</button>
+</main>
+
+<footer>
+  &copy; 2025 Money Solutions. All rights reserved.
+</footer>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-app.js";
+  import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-auth.js";
+  import { getDatabase, ref, get } from "https://www.gstatic.com/firebasejs/12.2.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDErXp4BeOsmFbPHXMVAapZ0-Q1KdHKuow",
+    authDomain: "bankapplication-ed90f.firebaseapp.com",
+    databaseURL: "https://bankapplication-ed90f-default-rtdb.firebaseio.com",
+    projectId: "bankapplication-ed90f",
+    storageBucket: "bankapplication-ed90f.firebasestorage.app",
+    messagingSenderId: "508383271489",
+    appId: "1:508383271489:web:256e6822463dbc5f3d84c0",
+    measurementId: "G-004JDHV6HF"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db = getDatabase(app);
+
+  const fullnameEl = document.getElementById('fullname');
+  const emailEl = document.getElementById('email');
+  const createdAtEl = document.getElementById('createdAt');
+  const logoutBtn = document.getElementById('logout-btn');
+
+  onAuthStateChanged(auth, async (user) => {
+    if (user) {
+      const uid = user.uid;
+      try {
+        const snapshot = await get(ref(db, 'users/' + uid));
+        if (snapshot.exists()) {
+          const data = snapshot.val();
+          fullnameEl.textContent = data.fullname || "N/A";
+          emailEl.textContent = data.email || user.email;
+          createdAtEl.textContent = data.createdAt ? new Date(data.createdAt).toLocaleDateString() : "N/A";
+        } else {
+          fullnameEl.textContent = user.displayName || "N/A";
+          emailEl.textContent = user.email;
+          createdAtEl.textContent = "N/A";
+        }
+      } catch (error) {
+        console.error("Error fetching user data:", error);
+        fullnameEl.textContent = user.displayName || "N/A";
+        emailEl.textContent = user.email;
+        createdAtEl.textContent = "N/A";
+      }
+    } else {
+      window.location.href = "login.html";
+    }
+  });
+
+  logoutBtn.addEventListener('click', () => {
+    signOut(auth).then(() => {
+      window.location.href = "home.html";
+    }).catch((error) => {
+      alert("Error logging out: " + error.message);
+    });
+  });
+</script>
+
+</body>
+</html>
